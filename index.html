@@ -1,0 +1,608 @@
+
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="color-scheme" content="dark light" />
+  <title>配信スケジュール | YourName</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --panel:#111a33;
+      --panel2:#0f1730;
+      --text:#e8ecff;
+      --muted:#aab3d6;
+      --line:#223058;
+      --chip:#1a2550;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 18px;
+      --max: 1100px;
+      --accent:#6ee7ff;
+      --accent2:#7c3aed;
+      --danger:#ff4d6d;
+      --ok:#20e3b2;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      background:
+        radial-gradient(1200px 600px at 20% -10%, rgba(110,231,255,.18), transparent 60%),
+        radial-gradient(900px 600px at 90% 0%, rgba(124,58,237,.20), transparent 55%),
+        radial-gradient(900px 600px at 50% 110%, rgba(32,227,178,.10), transparent 50%),
+        var(--bg);
+      color:var(--text);
+    }
+    a{color:inherit; text-decoration:none}
+    .wrap{max-width:var(--max); margin:0 auto; padding:28px 18px 64px}
+    .topbar{
+      display:flex; align-items:center; justify-content:space-between; gap:16px;
+      padding:18px 18px;
+      border:1px solid var(--line);
+      background:linear-gradient(180deg, rgba(17,26,51,.92), rgba(15,23,48,.82));
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      position:sticky; top:12px; z-index:50;
+      backdrop-filter: blur(10px);
+    }
+    .brand{display:flex; align-items:center; gap:14px; min-width:0}
+    .avatar{
+      width:44px; height:44px; border-radius:14px;
+      background:linear-gradient(135deg, rgba(110,231,255,.9), rgba(124,58,237,.75));
+      display:grid; place-items:center;
+      border:1px solid rgba(255,255,255,.16);
+      flex:0 0 auto;
+    }
+    .avatar svg{opacity:.95}
+    .titlebox{min-width:0}
+    .titlebox h1{
+      margin:0;
+      font-size:15px; letter-spacing:.02em;
+      font-weight:800;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    }
+    .sub{
+      margin-top:2px; font-size:12px; color:var(--muted);
+      display:flex; gap:10px; flex-wrap:wrap;
+    }
+    .pill{
+      display:inline-flex; align-items:center; gap:6px;
+      padding:6px 10px;
+      border:1px solid var(--line);
+      background:rgba(26,37,80,.55);
+      border-radius:999px;
+      font-size:12px; color:var(--muted);
+    }
+    .actions{display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end}
+    .btn{
+      padding:9px 12px;
+      border-radius:12px;
+      border:1px solid var(--line);
+      background:rgba(17,26,51,.55);
+      color:var(--text);
+      font-weight:700;
+      font-size:13px;
+      display:inline-flex; align-items:center; gap:8px;
+      transition: transform .12s ease, background .12s ease, border-color .12s ease;
+    }
+    .btn:hover{transform: translateY(-1px); border-color: rgba(110,231,255,.35); background:rgba(17,26,51,.85)}
+    .btn.primary{border-color: rgba(110,231,255,.35); background:rgba(110,231,255,.12)}
+    .btn.danger{border-color: rgba(255,77,109,.45); background:rgba(255,77,109,.10)}
+    .grid{
+      margin-top:16px;
+      display:grid;
+      grid-template-columns: 1.3fr .7fr;
+      gap:16px;
+    }
+    @media (max-width: 900px){
+      .grid{grid-template-columns: 1fr}
+      .topbar{position:relative; top:auto}
+    }
+    .panel{
+      border:1px solid var(--line);
+      background:linear-gradient(180deg, rgba(17,26,51,.78), rgba(15,23,48,.72));
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    .panel .hd{
+      padding:14px 16px;
+      border-bottom:1px solid rgba(34,48,88,.75);
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+    }
+    .panel .hd h2{
+      margin:0;
+      font-size:13px;
+      letter-spacing:.02em;
+      color:#dfe6ff;
+      font-weight:900;
+    }
+    .panel .bd{padding:14px 16px}
+    .tabs{
+      display:flex; gap:8px; flex-wrap:wrap;
+    }
+    .tab{
+      border:1px solid var(--line);
+      background:rgba(26,37,80,.30);
+      color:var(--muted);
+      border-radius:999px;
+      padding:7px 10px;
+      font-size:12px;
+      font-weight:800;
+      cursor:pointer;
+      user-select:none;
+    }
+    .tab[aria-selected="true"]{
+      color:var(--text);
+      border-color: rgba(110,231,255,.35);
+      background:rgba(110,231,255,.12);
+    }
+
+    .cards{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:12px;
+    }
+    .card{
+      border:1px solid rgba(34,48,88,.9);
+      background:rgba(15,23,48,.55);
+      border-radius:16px;
+      padding:12px 12px;
+      display:grid;
+      grid-template-columns: 92px 1fr;
+      gap:12px;
+      position:relative;
+      overflow:hidden;
+    }
+    .thumb{
+      width:92px; height:52px;
+      border-radius:12px;
+      background:linear-gradient(135deg, rgba(110,231,255,.22), rgba(124,58,237,.16));
+      border:1px solid rgba(255,255,255,.12);
+      display:grid; place-items:center;
+      color:rgba(232,236,255,.75);
+      font-weight:900;
+      font-size:12px;
+    }
+    .meta{min-width:0}
+    .tline{
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      margin-bottom:4px;
+    }
+    .when{
+      font-size:12px; color:var(--muted); font-weight:700;
+      display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+    }
+    .chips{display:flex; gap:6px; flex-wrap:wrap}
+    .chip{
+      font-size:11px;
+      padding:4px 8px;
+      border-radius:999px;
+      background:rgba(26,37,80,.55);
+      border:1px solid rgba(34,48,88,.9);
+      color:var(--muted);
+      font-weight:800;
+    }
+    .live{
+      color:#fff;
+      background:rgba(255,77,109,.18);
+      border-color:rgba(255,77,109,.45);
+    }
+    .soon{
+      background:rgba(110,231,255,.12);
+      border-color:rgba(110,231,255,.35);
+      color:#dff9ff;
+    }
+    .done{
+      opacity:.75;
+    }
+    .name{
+      margin:0;
+      font-size:14px;
+      font-weight:900;
+      line-height:1.25;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    }
+    .desc{
+      margin-top:4px;
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.4;
+      overflow:hidden;
+      display:-webkit-box;
+      -webkit-line-clamp:2;
+      -webkit-box-orient:vertical;
+    }
+    .cta{
+      margin-top:8px;
+      display:flex; gap:8px; flex-wrap:wrap;
+    }
+    .smallbtn{
+      padding:7px 10px;
+      border-radius:12px;
+      border:1px solid rgba(34,48,88,.9);
+      background:rgba(17,26,51,.45);
+      font-size:12px;
+      font-weight:900;
+      color:var(--text);
+      display:inline-flex; align-items:center; gap:8px;
+    }
+    .smallbtn:hover{border-color: rgba(110,231,255,.35)}
+    .rightcol .bd{padding-top:10px}
+    .stat{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+    }
+    .kpi{
+      border:1px solid rgba(34,48,88,.9);
+      border-radius:16px;
+      padding:12px;
+      background:rgba(15,23,48,.55);
+    }
+    .kpi .k{font-size:11px; color:var(--muted); font-weight:900; letter-spacing:.03em}
+    .kpi .v{margin-top:6px; font-size:18px; font-weight:1000}
+    .note{
+      margin-top:12px;
+      border:1px dashed rgba(34,48,88,.9);
+      border-radius:16px;
+      padding:12px;
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.55;
+      background:rgba(15,23,48,.35);
+    }
+    footer{
+      margin-top:18px;
+      color:rgba(170,179,214,.75);
+      font-size:11px;
+      text-align:center;
+    }
+    .mono{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="avatar" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2c3.8 0 7 3.2 7 7 0 5-7 13-7 13S5 14 5 9c0-3.8 3.2-7 7-7Z" stroke="white" stroke-width="1.8"/>
+            <path d="M9.2 9.3a2.8 2.8 0 1 0 5.6 0 2.8 2.8 0 0 0-5.6 0Z" stroke="white" stroke-width="1.8"/>
+          </svg>
+        </div>
+        <div class="titlebox">
+          <h1 id="pageTitle">配信スケジュール | YourName</h1>
+          <div class="sub">
+            <span class="pill" id="tzPill">JST (Asia/Tokyo)</span>
+            <span class="pill" id="nowPill">Now: --</span>
+          </div>
+        </div>
+      </div>
+      <div class="actions">
+        <a class="btn primary" id="ytLink" href="#" target="_blank" rel="noreferrer">▶ YouTube</a>
+        <a class="btn" id="xLink" href="#" target="_blank" rel="noreferrer">𝕏 X</a>
+        <button class="btn danger" id="copyLinkBtn" type="button">🔗 このページを共有</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <section class="panel">
+        <div class="hd">
+          <h2>Schedule</h2>
+          <div class="tabs" role="tablist" aria-label="schedule tabs">
+            <button class="tab" role="tab" aria-selected="true" data-filter="upcoming">今後</button>
+            <button class="tab" role="tab" aria-selected="false" data-filter="today">今日</button>
+            <button class="tab" role="tab" aria-selected="false" data-filter="all">全部</button>
+            <button class="tab" role="tab" aria-selected="false" data-filter="archive">アーカイブ</button>
+          </div>
+        </div>
+        <div class="bd">
+          <div class="cards" id="cards"></div>
+        </div>
+      </section>
+
+      <aside class="panel rightcol">
+        <div class="hd">
+          <h2>Info</h2>
+          <span class="pill mono" id="refreshPill">Updated: --</span>
+        </div>
+        <div class="bd">
+          <div class="stat">
+            <div class="kpi">
+              <div class="k">今日の予定</div>
+              <div class="v" id="kpiToday">0</div>
+            </div>
+            <div class="kpi">
+              <div class="k">今後7日</div>
+              <div class="v" id="kpiWeek">0</div>
+            </div>
+            <div class="kpi">
+              <div class="k">次の配信</div>
+              <div class="v" id="kpiNext">--</div>
+            </div>
+            <div class="kpi">
+              <div class="k">配信中</div>
+              <div class="v" id="kpiLive">0</div>
+            </div>
+          </div>
+
+          <div class="note" id="noteBox">
+            <b>メモ</b><br/>
+            ・時間はすべて <b>日本時間（JST）</b><br/>
+            ・予定は変更になることがあります<br/>
+            ・配信URLはカードの「開く」から
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <footer>
+      Made with a simple HTML template. Data is editable in the <span class="mono">events</span> array.
+    </footer>
+  </div>
+
+  <script>
+    // =========================
+    // ✨ ここだけ編集すればOK
+    // =========================
+    const config = {
+      name: "YourName",
+      youtubeUrl: "https://www.youtube.com/@YOUR_CHANNEL",
+      xUrl: "https://x.com/YOUR_ID",
+      timezoneLabel: "JST (Asia/Tokyo)",
+      // 配信中判定の目安（分）：開始〜この分数内はLIVE扱いにする
+      liveWindowMinutes: 180
+    };
+
+    // 予定データ（ISO形式推奨: "2026-01-04T21:00:00+09:00"）
+    // status: "scheduled" | "archive"
+    // platform: "YouTube" など
+    const events = [
+      {
+        id: "e1",
+        title: "雑談｜新年の予定まとめ",
+        description: "近況と今年やりたいこと。質問歓迎！",
+        start: "2026-01-06T21:00:00+09:00",
+        url: "https://youtube.com/watch?v=XXXX",
+        tag: "雑談",
+        status: "scheduled",
+        platform: "YouTube"
+      },
+      {
+        id: "e2",
+        title: "ゲーム｜ホラゲ耐久（ビビったら罰）",
+        description: "怖いの苦手だけどやる！",
+        start: "2026-01-10T22:00:00+09:00",
+        url: "https://youtube.com/watch?v=YYYY",
+        tag: "ゲーム",
+        status: "scheduled",
+        platform: "YouTube"
+      },
+      {
+        id: "a1",
+        title: "アーカイブ｜初配信",
+        description: "自己紹介と今後の活動方針",
+        start: "2025-12-20T20:00:00+09:00",
+        url: "https://youtube.com/watch?v=ZZZZ",
+        tag: "初配信",
+        status: "archive",
+        platform: "YouTube"
+      }
+    ];
+
+    // =========================
+    // 実装（触らなくてOK）
+    // =========================
+    const $ = (s)=>document.querySelector(s);
+    const cardsEl = $("#cards");
+    const tabs = Array.from(document.querySelectorAll(".tab"));
+
+    function pad2(n){ return String(n).padStart(2,"0"); }
+
+    function formatJST(iso){
+      const d = new Date(iso);
+      // 表示はJST前提：入力ISOに+09:00を付ける運用を推奨
+      const y = d.getFullYear();
+      const m = pad2(d.getMonth()+1);
+      const day = pad2(d.getDate());
+      const hh = pad2(d.getHours());
+      const mm = pad2(d.getMinutes());
+      const wk = ["日","月","火","水","木","金","土"][d.getDay()];
+      return `${y}/${m}/${day}(${wk}) ${hh}:${mm}`;
+    }
+
+    function isSameDay(a,b){
+      return a.getFullYear()===b.getFullYear()
+        && a.getMonth()===b.getMonth()
+        && a.getDate()===b.getDate();
+    }
+
+    function minutesDiff(a,b){
+      // b - a in minutes
+      return Math.floor((b.getTime()-a.getTime())/60000);
+    }
+
+    function computeFlags(ev, now){
+      const start = new Date(ev.start);
+      const diff = minutesDiff(now, start); // start - now
+      const isUpcoming = ev.status === "scheduled" && diff >= 0;
+      const isSoon = isUpcoming && diff <= 60; // 1時間以内
+      const liveWindow = config.liveWindowMinutes;
+      const isLive = ev.status === "scheduled" && diff < 0 && Math.abs(diff) <= liveWindow;
+      const isToday = isSameDay(start, now);
+      return { start, diff, isUpcoming, isSoon, isLive, isToday };
+    }
+
+    function buildCard(ev, now){
+      const f = computeFlags(ev, now);
+
+      const chips = [];
+      if (f.isLive) chips.push(`<span class="chip live">🔴 LIVE</span>`);
+      else if (f.isSoon) chips.push(`<span class="chip soon">🟢 まもなく</span>`);
+      chips.push(`<span class="chip">${ev.tag || "配信"}</span>`);
+      chips.push(`<span class="chip">${ev.platform || "YouTube"}</span>`);
+
+      const cls = [
+        "card",
+        ev.status==="archive" ? "done" : "",
+      ].join(" ");
+
+      const whenText = formatJST(ev.start);
+      const relText = (() => {
+        if (ev.status==="archive") return "アーカイブ";
+        if (f.isLive) return "配信中";
+        if (f.diff >= 0){
+          if (f.diff < 60) return `${f.diff}分後`;
+          const h = Math.floor(f.diff/60);
+          const m = f.diff%60;
+          return `${h}時間${m?m+"分":""}後`;
+        }
+        return "開始済み";
+      })();
+
+      return `
+        <article class="${cls}">
+          <div class="thumb" aria-hidden="true">SCHEDULE</div>
+          <div class="meta">
+            <div class="tline">
+              <div class="when">
+                <span>${whenText}</span>
+                <span class="pill">${relText}</span>
+              </div>
+              <div class="chips">${chips.join("")}</div>
+            </div>
+            <h3 class="name" title="${escapeHtml(ev.title)}">${escapeHtml(ev.title)}</h3>
+            <div class="desc">${escapeHtml(ev.description || "")}</div>
+            <div class="cta">
+              <a class="smallbtn" href="${ev.url}" target="_blank" rel="noreferrer">▶ 開く</a>
+              <button class="smallbtn" type="button" data-copy="${ev.url}">🔗 URLコピー</button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function escapeHtml(str){
+      return String(str)
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+    }
+
+    function getFilter(){
+      const t = tabs.find(t=>t.getAttribute("aria-selected")==="true");
+      return t ? t.dataset.filter : "upcoming";
+    }
+
+    function applyFilter(list, now){
+      const f = getFilter();
+      const enriched = list
+        .map(ev => ({ ev, flags: computeFlags(ev, now) }));
+
+      if (f === "today"){
+        return enriched
+          .filter(x => x.flags.isToday && (x.ev.status==="scheduled"))
+          .map(x => x.ev);
+      }
+      if (f === "archive"){
+        return enriched
+          .filter(x => x.ev.status==="archive")
+          .map(x => x.ev);
+      }
+      if (f === "all"){
+        return list;
+      }
+      // upcoming default
+      return enriched
+        .filter(x => x.ev.status==="scheduled")
+        .sort((a,b)=> new Date(a.ev.start)-new Date(b.ev.start))
+        .map(x => x.ev);
+    }
+
+    function render(){
+      const now = new Date();
+
+      // header
+      $("#pageTitle").textContent = `配信スケジュール | ${config.name}`;
+      $("#tzPill").textContent = config.timezoneLabel;
+      $("#ytLink").href = config.youtubeUrl;
+      $("#xLink").href = config.xUrl;
+      $("#nowPill").textContent = `Now: ${formatJST(now.toISOString().replace("Z","+09:00"))}`;
+      $("#refreshPill").textContent = `Updated: ${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+
+      // KPI
+      const scheduled = events.filter(e=>e.status==="scheduled");
+      const flags = scheduled.map(e=>computeFlags(e, now));
+      const todayCount = flags.filter(f=>f.isToday).length;
+      const weekCount = flags.filter(f=>f.diff>=0 && f.diff<=7*24*60).length;
+      const liveCount = flags.filter(f=>f.isLive).length;
+
+      const next = flags
+        .filter(f=>f.diff>=0)
+        .sort((a,b)=>a.diff-b.diff)[0];
+
+      $("#kpiToday").textContent = todayCount;
+      $("#kpiWeek").textContent = weekCount;
+      $("#kpiLive").textContent = liveCount;
+      $("#kpiNext").textContent = next ? (next.diff<60 ? `${next.diff}m` : `${Math.floor(next.diff/60)}h`) : "--";
+
+      // list
+      const filtered = applyFilter(events.slice().sort((a,b)=>new Date(a.start)-new Date(b.start)), now);
+      if (!filtered.length){
+        cardsEl.innerHTML = `
+          <div class="note">
+            表示できる予定がありません。<br/>
+            <span class="mono">events</span> 配列に予定を追加してください。
+          </div>
+        `;
+      } else {
+        cardsEl.innerHTML = filtered.map(ev => buildCard(ev, now)).join("");
+      }
+
+      // wire copy buttons
+      cardsEl.querySelectorAll("button[data-copy]").forEach(btn=>{
+        btn.addEventListener("click", async ()=>{
+          const url = btn.getAttribute("data-copy");
+          try{
+            await navigator.clipboard.writeText(url);
+            btn.textContent = "✅ コピーした！";
+            setTimeout(()=>btn.textContent="🔗 URLコピー", 1200);
+          }catch(e){
+            alert("コピーできませんでした。URLを手動でコピーしてください:\n" + url);
+          }
+        });
+      });
+    }
+
+    // tabs
+    tabs.forEach(t=>{
+      t.addEventListener("click", ()=>{
+        tabs.forEach(x=>x.setAttribute("aria-selected","false"));
+        t.setAttribute("aria-selected","true");
+        render();
+      });
+    });
+
+    // share
+    $("#copyLinkBtn").addEventListener("click", async ()=>{
+      const url = location.href;
+      try{
+        await navigator.clipboard.writeText(url);
+        $("#copyLinkBtn").textContent = "✅ 共有URLコピーした！";
+        setTimeout(()=>$("#copyLinkBtn").textContent="🔗 このページを共有", 1200);
+      }catch(e){
+        alert("コピーできませんでした。ブラウザのURLをコピーしてください。");
+      }
+    });
+
+    // first render + auto refresh every minute (for LIVE/soon state)
+    render();
+    setInterval(render, 60 * 1000);
+  </script>
+</body>
+</html>
